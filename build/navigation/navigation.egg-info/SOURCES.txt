@@ -1,13 +1,6 @@
 package.xml
 setup.cfg
 setup.py
-../../build/navigation/navigation.egg-info/PKG-INFO
-../../build/navigation/navigation.egg-info/SOURCES.txt
-../../build/navigation/navigation.egg-info/dependency_links.txt
-../../build/navigation/navigation.egg-info/entry_points.txt
-../../build/navigation/navigation.egg-info/requires.txt
-../../build/navigation/navigation.egg-info/top_level.txt
-../../build/navigation/navigation.egg-info/zip-safe
 config/ekf.yaml
 config/nav2_params.yaml
 config/slam_toolbox.yaml
@@ -15,6 +8,13 @@ launch/navigation.launch.py
 launch/snowbot_sim.launch.py
 navigation/__init__.py
 navigation/waypoint_follower.py
+navigation.egg-info/PKG-INFO
+navigation.egg-info/SOURCES.txt
+navigation.egg-info/dependency_links.txt
+navigation.egg-info/entry_points.txt
+navigation.egg-info/requires.txt
+navigation.egg-info/top_level.txt
+navigation.egg-info/zip-safe
 resource/navigation
 worlds/sidewalk.sdf
 worlds/sidewalk_empty.sdf

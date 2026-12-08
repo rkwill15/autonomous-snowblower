@@ -30,9 +30,19 @@ def fit_line_2d(pts):
 class CurbEdgeDetector(Node):
     def __init__(self):
         super().__init__('curb_edge_detector')
-        # Camera mount in base_footprint: x=0.30m, z=0.54m, pitched down 0.55 rad (~31.5 deg)
+        # Camera mount in base_footprint: x=0.30m, y=+0.08m (left of centre), z=0.54m,
+        # pitched down 0.55 rad (~31.5 deg).  Matches snowbot.urdf.xacro.
         self.cam_x = 0.30
+        self.cam_y = 0.08
         self.cam_z = 0.54
+        # The ground beyond a curb is only visible past the curb's "shadow", so the
+        # first visible ground point sits 15-35 cm outside the real edge.  When true,
+        # every drop-off point is slid along its own line of sight up to the sidewalk
+        # plane, which puts the curb obstacles and the edge fit on the real edge.
+        self.declare_parameter('project_to_slab', True)
+        self.declare_parameter('curb_height', 0.12)   # slab top above the ground beside it
+        self.project_to_slab = bool(self.get_parameter('project_to_slab').value)
+        self.curb_height = float(self.get_parameter('curb_height').value)
         self.pitch = 0.55
         self.cos_p = math.cos(self.pitch)
         self.sin_p = math.sin(self.pitch)
@@ -84,12 +94,22 @@ class CurbEdgeDetector(Node):
 
         # Rotate by camera downward pitch (0.55 rad) into base_footprint (bz=0 is concrete top)
         bx = self.cam_x + (cx * self.cos_p + cz * self.sin_p)
-        by = cy
+        by = self.cam_y + cy          # was "cy": ignored the camera's +0.08 m lateral mount offset
         bz = self.cam_z + (-cx * self.sin_p + cz * self.cos_p)
 
         # True 12cm concrete curb drop-off sits between -0.18m and -0.06m below concrete surface
         drop_mask = (bz < -0.06) & (bz > -0.22) & (bx > 0.35) & (bx < 3.0)
         dx, dy = bx[drop_mask], by[drop_mask]
+
+        if self.project_to_slab and dx.size:
+            # Slide each point along its camera ray up to the sidewalk plane.  For ground
+            # 12 cm below the slab that scales its offset from the camera by
+            # 0.54 / (0.54 + 0.12) = 0.82, which cancels the curb-corner shadow.  The
+            # factor is a constant on purpose: using each point's own (pitch-sensitive)
+            # bz would turn any robot tilt into a range-dependent lateral error.
+            k = self.cam_z / (self.cam_z + self.curb_height)
+            dx = self.cam_x + k * (dx - self.cam_x)
+            dy = self.cam_y + k * (dy - self.cam_y)
 
         frame_pts = [(float(x), float(y), 0.20) for x, y in zip(dx, dy)]
         self.recent_clouds.append(frame_pts)

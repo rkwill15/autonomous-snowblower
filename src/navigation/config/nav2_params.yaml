@@ -124,8 +124,12 @@ local_costmap:
       - inflation_layer
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 10.0
-        inflation_radius: 0.42
+        # Was 10.0 / 0.42.  With the radius equal to the 0.42 m inscribed radius the
+        # costmap has no gradient at all outside the footprint, so the planner is free
+        # to graze obstacles with ~5 cm to spare.  0.70 / 3.0 leaves a real cost slope
+        # (and ~0.2 m of clearance past the bin in the obstacle world).
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.70
       always_send_full_costmap: true
       obstacle_layer:
         plugin: nav2_costmap_2d::ObstacleLayer
@@ -356,8 +360,9 @@ global_costmap:
           obstacle_min_range: 0.04
       inflation_layer:
         plugin: nav2_costmap_2d::InflationLayer
-        cost_scaling_factor: 10.0
-        inflation_radius: 0.42
+        # Keep identical to the local costmap (see note there).
+        cost_scaling_factor: 3.0
+        inflation_radius: 0.70
       always_send_full_costmap: true
       rolling_window: true
       width: 25
