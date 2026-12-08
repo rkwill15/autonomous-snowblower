@@ -1,9 +1,6 @@
-﻿__pycache__/
-*.py[cod]
-.venv/
-.pytest_cache/
-*.bag
-*.db3
-*.pcd
-logs/
+build/
+install/
+log/
+__pycache__/
+*.pyc
 .vscode/
