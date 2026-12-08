@@ -5,6 +5,7 @@ import time
 import rclpy
 from rclpy.node import Node
 from rclpy.duration import Duration
+from rclpy.parameter import Parameter
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Path
 from sensor_msgs.msg import LaserScan
@@ -13,26 +14,26 @@ from tf2_ros import Buffer, TransformListener
 from nav2_simple_commander.robot_navigator import BasicNavigator
 
 FEET_TO_METERS = 0.3048
-CURB_BUFFER_M = 0.68       # Keeps external tires (+/-0.365m) ~31.5cm inside sensed drop-off
+CURB_BUFFER_M = 0.85       # Keeps external tires (+/-0.365m) ~48.5cm inside sensed drop-off
 HALF_ROBOT_W = 0.42
 LOOKAHEAD_M = 2.0
-OBSTACLE_CHECK_M = 2.8
-BREADCRUMB_STEP_M = 0.20   # Dense 20cm breadcrumbs for exact path-following return
+OBSTACLE_CHECK_M = 2.6
+BREADCRUMB_STEP_M = 0.30
 
 
 def prompt_distance_meters() -> float:
     while True:
         try:
-            raw = input("\nEnter sidewalk distance to clear in feet (e.g., 30): ").strip()
+            raw = input("\nEnter sidewalk distance to clear in feet (e.g., 25): ").strip()
             feet = float(raw)
             if feet <= 1.0:
                 print("Please enter a distance greater than 1 foot.")
                 continue
             meters = feet * FEET_TO_METERS
-            print(f"Configured adaptive mission distance: {feet:.1f} ft ({meters:.2f} m)")
+            print(f"Configured mission distance: {feet:.1f} ft ({meters:.2f} m)")
             return meters
         except ValueError:
-            print("Invalid number. Please enter a numeric value in feet (e.g., 25 or 35.5).")
+            print("Invalid number. Please enter a numeric value in feet (e.g., 20 or 30).")
 
 
 def yaw_from_quat(q) -> float:
@@ -43,7 +44,10 @@ def yaw_from_quat(q) -> float:
 
 class AdaptiveSidewalkMission(Node):
     def __init__(self, target_dist_m: float):
-        super().__init__('adaptive_sidewalk_mission')
+        super().__init__(
+            'adaptive_sidewalk_mission',
+            parameter_overrides=[Parameter('use_sim_time', Parameter.Type.BOOL, True)]
+        )
         self.target_dist_m = target_dist_m
         self.auger_pub = self.create_publisher(Bool, '/hardware/auger_enable', 10)
         self.path_pub = self.create_publisher(Path, '/recorded_plowed_path', 10)
@@ -61,11 +65,11 @@ class AdaptiveSidewalkMission(Node):
         self.prev_y = None
         self.pass_dist = 0.0
 
-        # Exact map-frame path recorded while plowing Pass 1
         self.plowed_path = []
 
-        self.left_curb_map_y = 0.68
-        self.right_curb_map_y = -1.52
+        # SLAM map frame starts at (0, 0) where SnowBot spawns on the left lane (y_world = +0.65m)
+        self.left_curb_map_y = 0.85
+        self.right_curb_map_y = -1.35
         self.curb_heading_map = 0.0
         self.ahead_obs_ys = []
         self.state = 'PASS_1'
@@ -73,13 +77,13 @@ class AdaptiveSidewalkMission(Node):
     def update_pose_from_tf(self) -> bool:
         try:
             tf = self.tf_buffer.lookup_transform(
-                'map', 'base_footprint', rclpy.time.Time(), timeout=Duration(seconds=0.2)
+                'odom', 'base_footprint', rclpy.time.Time(), timeout=Duration(seconds=0.2)
             )
             x = tf.transform.translation.x
             y = tf.transform.translation.y
             yaw = yaw_from_quat(tf.transform.rotation)
 
-            if self.prev_x is not None and self.state == 'PASS_1':
+            if self.prev_x is not None and self.state in ('PASS_1', 'PASS_2'):
                 step = math.hypot(x - self.prev_x, y - self.prev_y)
                 if step < 0.5:
                     self.pass_dist += step
@@ -100,7 +104,7 @@ class AdaptiveSidewalkMission(Node):
 
     def publish_recorded_path(self):
         path_msg = Path()
-        path_msg.header.frame_id = 'map'
+        path_msg.header.frame_id = 'odom'
         path_msg.header.stamp = self.get_clock().now().to_msg()
         for idx, (px, py) in enumerate(self.plowed_path):
             yaw = self.ryaw
@@ -115,14 +119,14 @@ class AdaptiveSidewalkMission(Node):
             lb, lm, rb, rm = msg.data[0], msg.data[1], msg.data[2], msg.data[3]
             if not math.isnan(lb) and 0.30 < lb < 2.6:
                 perp_left = lb / math.hypot(1.0, lm)
-                sensed_left_map = self.ry + perp_left * math.cos(self.ryaw)
-                self.left_curb_map_y = 0.7 * self.left_curb_map_y + 0.3 * sensed_left_map
-                self.curb_heading_map = 0.7 * self.curb_heading_map + 0.3 * (self.ryaw + math.atan(lm))
+                sensed_left_map = max(0.65, min(1.05, self.ry + perp_left * math.cos(self.ryaw)))
+                self.left_curb_map_y = 0.90 * self.left_curb_map_y + 0.10 * sensed_left_map
+                self.curb_heading_map = 0.92 * self.curb_heading_map + 0.08 * (self.ryaw + math.atan(lm))
 
             if not math.isnan(rb) and -2.6 < rb < -0.30:
                 perp_right = abs(rb) / math.hypot(1.0, rm)
-                sensed_right_map = self.ry - perp_right * math.cos(self.ryaw)
-                self.right_curb_map_y = 0.7 * self.right_curb_map_y + 0.3 * sensed_right_map
+                sensed_right_map = max(-1.55, min(-1.15, self.ry - perp_right * math.cos(self.ryaw)))
+                self.right_curb_map_y = 0.90 * self.right_curb_map_y + 0.10 * sensed_right_map
 
     def scan_cb(self, msg: LaserScan):
         obs_ys = []
@@ -143,7 +147,7 @@ class AdaptiveSidewalkMission(Node):
 
     def make_map_pose(self, gx: float, gy: float, yaw: float) -> PoseStamped:
         pose = PoseStamped()
-        pose.header.frame_id = 'map'
+        pose.header.frame_id = 'odom'
         pose.header.stamp = self.get_clock().now().to_msg()
         pose.pose.position.x = float(gx)
         pose.pose.position.y = float(gy)
@@ -151,43 +155,68 @@ class AdaptiveSidewalkMission(Node):
         pose.pose.orientation.w = math.cos(yaw / 2.0)
         return pose
 
-    def compute_pass1_goal(self) -> PoseStamped:
+    def select_adaptive_lane_y(self, preferred_y: float, min_y: float, max_y: float) -> float:
+        if not self.ahead_obs_ys:
+            return preferred_y
+        obs_min_y = min(self.ahead_obs_ys)
+        obs_max_y = max(self.ahead_obs_ys)
+        clearance_needed = HALF_ROBOT_W + 0.16
+        if preferred_y > obs_max_y + clearance_needed or preferred_y < obs_min_y - clearance_needed:
+            return preferred_y
+        left_pass_y = obs_max_y + clearance_needed
+        right_pass_y = obs_min_y - clearance_needed
+        left_room = max_y - left_pass_y
+        right_room = right_pass_y - min_y
+        if left_room >= 0.0 and left_room >= right_room:
+            return min(max_y, left_pass_y)
+        elif right_room >= 0.0:
+            return max(min_y, right_pass_y)
+        return min(max_y, left_pass_y) if left_room > right_room else max(min_y, right_pass_y)
+
+    def compute_lane_goal(self, lane_y: float) -> PoseStamped:
         remaining = max(0.8, self.target_dist_m - self.pass_dist)
         horizon = min(LOOKAHEAD_M, remaining)
         max_y = self.left_curb_map_y - CURB_BUFFER_M
         min_y = self.right_curb_map_y + CURB_BUFFER_M
-        target_y = max(min_y, max_y)
+        target_y = self.select_adaptive_lane_y(lane_y, min_y, max_y)
         gx = self.rx + horizon * math.cos(self.curb_heading_map)
-        gy = target_y + horizon * math.sin(self.curb_heading_map)
+        gy = target_y
         return self.make_map_pose(gx, gy, self.curb_heading_map)
 
-    def build_return_follow_path(self) -> Path:
-        """Builds a smooth U-turn arc + exact reversed Pass 1 path for Nav2 FollowPath."""
-        ret = Path()
-        ret.header.frame_id = 'map'
-        ret.header.stamp = self.get_clock().now().to_msg()
-
-        # 1. Smooth 180-deg semicircular U-turn arc (radius 0.45m toward slab center) so Pure Pursuit never stalls
+    def build_return_poses(self) -> list:
+        """Semicircular U-turn poses + reversed Pass 1 plowed path poses for goThroughPoses."""
+        poses = []
         turn_r = 0.45
         cx = self.rx
         cy = self.ry - turn_r
-        for deg in range(75, -105, -20):
+        for deg in (60, 0, -60, -120):
             rad = math.radians(deg)
             px = cx + turn_r * math.cos(rad)
             py = cy + turn_r * math.sin(rad)
-            tangent_yaw = rad - math.pi / 2.0
-            ret.poses.append(self.make_map_pose(px, py, tangent_yaw))
+            poses.append(self.make_map_pose(px, py, rad - math.pi / 2.0))
 
-        # 2. Reversed plowed path waypoints back to the start
         rev_pts = list(reversed(self.plowed_path))
         for idx, (px, py) in enumerate(rev_pts):
             yaw = math.pi
             if idx + 1 < len(rev_pts):
                 nx, ny = rev_pts[idx + 1]
                 yaw = math.atan2(ny - py, nx - px)
-            ret.poses.append(self.make_map_pose(px, py, yaw))
+            poses.append(self.make_map_pose(px, py, yaw))
+        return poses
 
-        return ret
+    def build_start_pass2_poses(self) -> list:
+        """Semicircular U-turn poses at the start onto the right lane (y_map = -0.50m)."""
+        poses = []
+        pass2_y = self.right_curb_map_y + CURB_BUFFER_M
+        turn_r = max(0.35, 0.5 * abs(self.ry - pass2_y))
+        cx = self.rx
+        cy = self.ry - turn_r
+        for deg in (120, 180, 240, 300):
+            rad = math.radians(deg)
+            px = cx + turn_r * math.cos(rad)
+            py = cy + turn_r * math.sin(rad)
+            poses.append(self.make_map_pose(px, py, rad + math.pi / 2.0))
+        return poses
 
     def set_auger(self, state: bool):
         msg = Bool()
@@ -205,17 +234,18 @@ def main(args=None):
     navigator.waitUntilNav2Active(localizer='bt_navigator')
 
     start_wait = time.monotonic()
-    while time.monotonic() - start_wait < 2.5:
+    while time.monotonic() - start_wait < 2.0:
         rclpy.spin_once(mission, timeout_sec=0.05)
         mission.update_pose_from_tf()
 
     mission.set_auger(True)
     mission.get_logger().info(
-        f"Starting SLAM-mapped Pass 1 from ({mission.rx:.2f}, {mission.ry:.2f})..."
+        f"Phase 1: Plowing Pass 1 from ({mission.rx:.2f}, {mission.ry:.2f}) | Target={target_dist_m:.2f}m"
     )
 
     last_goal_sent = 0.0
     last_goal_xy = None
+    last_log = 0.0
 
     while rclpy.ok() and mission.state != 'DONE':
         rclpy.spin_once(mission, timeout_sec=0.05)
@@ -224,39 +254,65 @@ def main(args=None):
         now = time.monotonic()
 
         if mission.state == 'PASS_1':
+            if now - last_log >= 2.0:
+                mission.get_logger().info(
+                    f"Pass 1 progress: {mission.pass_dist:.2f}m / {mission.target_dist_m:.2f}m at ({mission.rx:.2f}, {mission.ry:.2f})"
+                )
+                last_log = now
+
             if mission.pass_dist >= mission.target_dist_m:
                 mission.get_logger().info(
-                    f"Pass 1 complete ({mission.pass_dist:.2f}m, {len(mission.plowed_path)} path points). "
-                    "Saving SLAM sidewalk map and following U-turn + exact plowed path back..."
+                    f"Pass 1 complete ({mission.pass_dist:.2f}m, {len(mission.plowed_path)} pts). "
+                    "Saving SLAM map and turning around along plowed path..."
                 )
                 navigator.cancelTask()
-                time.sleep(0.3)
+                time.sleep(0.25)
 
-                # Save the generated SLAM map of the sidewalk to disk
                 subprocess.Popen(
                     ['ros2', 'run', 'nav2_map_server', 'map_saver_cli', '-f', 'sidewalk_map', '--ros-args', '-p', 'use_sim_time:=true'],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
                 )
 
-                # Execute continuous FollowPath along U-turn arc + reversed plowed path
-                return_path = mission.build_return_follow_path()
-                mission.path_pub.publish(return_path)
-                navigator.followPath(return_path)
-                mission.state = 'FOLLOW_RETURN_PATH'
+                return_poses = mission.build_return_poses()
+                navigator.goThroughPoses(return_poses)
+                mission.state = 'RETURN_TO_START'
             elif now - last_goal_sent >= 1.0:
-                goal = mission.compute_pass1_goal()
+                goal = mission.compute_lane_goal(mission.left_curb_map_y - CURB_BUFFER_M)
                 gx, gy = goal.pose.position.x, goal.pose.position.y
-                if last_goal_xy is None or math.hypot(gx - last_goal_xy[0], gy - last_goal_xy[1]) > 0.30 or navigator.isTaskComplete():
+                if last_goal_xy is None or math.hypot(gx - last_goal_xy[0], gy - last_goal_xy[1]) > 0.25 or navigator.isTaskComplete():
                     navigator.goToPose(goal)
                     last_goal_xy = (gx, gy)
                     last_goal_sent = now
 
-        elif mission.state == 'FOLLOW_RETURN_PATH':
+        elif mission.state == 'RETURN_TO_START':
             start_pt = mission.plowed_path[0] if mission.plowed_path else (0.0, 0.0)
-            dist_to_start = math.hypot(mission.rx - start_pt[0], mission.ry - start_pt[1])
-            if dist_to_start < 0.35 or navigator.isTaskComplete():
-                mission.get_logger().info("Returned to start along SLAM-mapped plowed path! Mission complete.")
+            if math.hypot(mission.rx - start_pt[0], mission.ry - start_pt[1]) < 0.40 or navigator.isTaskComplete():
+                mission.get_logger().info("Returned to starting point! Turning onto right lane to start Pass 2...")
+                navigator.cancelTask()
+                time.sleep(0.25)
+                navigator.goThroughPoses(mission.build_start_pass2_poses())
+                mission.state = 'START_PASS_2_TURN'
+
+        elif mission.state == 'START_PASS_2_TURN':
+            if navigator.isTaskComplete():
+                mission.get_logger().info("Phase 2: Starting second pass of plowing along right lane...")
+                mission.pass_dist = 0.0
+                last_goal_xy = None
+                last_goal_sent = 0.0
+                mission.state = 'PASS_2'
+
+        elif mission.state == 'PASS_2':
+            if mission.pass_dist >= mission.target_dist_m:
+                mission.get_logger().info(f"Pass 2 complete ({mission.pass_dist:.2f}m)! Both sidewalk passes finished.")
+                navigator.cancelTask()
                 mission.state = 'DONE'
+            elif now - last_goal_sent >= 1.0:
+                goal = mission.compute_lane_goal(mission.right_curb_map_y + CURB_BUFFER_M)
+                gx, gy = goal.pose.position.x, goal.pose.position.y
+                if last_goal_xy is None or math.hypot(gx - last_goal_xy[0], gy - last_goal_xy[1]) > 0.25 or navigator.isTaskComplete():
+                    navigator.goToPose(goal)
+                    last_goal_xy = (gx, gy)
+                    last_goal_sent = now
 
     mission.set_auger(False)
     mission.destroy_node()

@@ -17,3 +17,5 @@ navigation/__init__.py
 navigation/waypoint_follower.py
 resource/navigation
 worlds/sidewalk.sdf
+worlds/sidewalk_empty.sdf
+worlds/sidewalk_obstacles.sdf

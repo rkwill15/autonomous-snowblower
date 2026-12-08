@@ -2,8 +2,9 @@ import os
 import xacro
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
@@ -13,7 +14,17 @@ def generate_launch_description():
     ros_gz_sim_pkg = get_package_share_directory('ros_gz_sim')
     slam_pkg = get_package_share_directory('slam_toolbox')
 
-    world_file = os.path.join(nav_pkg, 'worlds', 'sidewalk.sdf')
+    world_arg = DeclareLaunchArgument(
+        'world',
+        default_value='empty',
+        description='Sidewalk scenario: empty or obstacles'
+    )
+
+    world_file = PathJoinSubstitution([
+        nav_pkg, 'worlds',
+        ['sidewalk_', LaunchConfiguration('world'), '.sdf']
+    ])
+
     ekf_file = os.path.join(nav_pkg, 'config', 'ekf.yaml')
     slam_file = os.path.join(nav_pkg, 'config', 'slam_toolbox.yaml')
     xacro_file = os.path.join(hw_pkg, 'urdf', 'snowbot.urdf.xacro')
@@ -23,7 +34,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(ros_gz_sim_pkg, 'launch', 'gz_sim.launch.py')
         ),
-        launch_arguments={'gz_args': f'-r {world_file}'}.items()
+        launch_arguments={'gz_args': ['-r ', world_file]}.items()
     )
 
     rsp_node = Node(
@@ -40,7 +51,7 @@ def generate_launch_description():
             '-name', 'snowbot',
             '-topic', 'robot_description',
             '-x', '-1.2',
-            '-y', '0.82',
+            '-y', '0.65',
             '-z', '0.15'
         ],
         output='screen'
@@ -81,7 +92,6 @@ def generate_launch_description():
         output='screen'
     )
 
-    # Official slam_toolbox launch automatically configures & activates the lifecycle node
     slam_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(slam_pkg, 'launch', 'online_async_launch.py')
@@ -100,6 +110,7 @@ def generate_launch_description():
     )
 
     return LaunchDescription([
+        world_arg,
         gz_sim,
         rsp_node,
         spawn_snowbot,

@@ -1,0 +1,105 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="snowbot_sidewalk_obstacles">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>42.2746</latitude_deg>
+      <longitude_deg>-71.8063</longitude_deg>
+      <elevation>155.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.95 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <material>
+            <ambient>0.88 0.92 0.96 1</ambient>
+            <diffuse>0.92 0.95 0.98 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Concrete Sidewalk Slab (16m x 2.2m, y in [-0.70, +1.50]) -->
+    <model name="sidewalk_pavement">
+      <static>true</static>
+      <pose>6.0 0.4 0.06 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>16.0 2.2 0.12</size></box></geometry>
+          <surface><friction><ode><mu>0.8</mu><mu2>0.8</mu2></ode></friction></surface>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>16.0 2.2 0.12</size></box></geometry>
+          <material>
+            <ambient>0.45 0.47 0.50 1</ambient>
+            <diffuse>0.55 0.57 0.60 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 1: Red Bollard on right lane (x=2.5m, y=-0.10m) -->
+    <model name="sidewalk_bollard">
+      <static>true</static>
+      <pose>2.5 -0.10 0.47 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><cylinder><radius>0.12</radius><length>0.70</length></cylinder></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.12</radius><length>0.70</length></cylinder></geometry>
+          <material>
+            <ambient>0.85 0.15 0.10 1</ambient>
+            <diffuse>0.90 0.20 0.12 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Obstacle 2: Blue Bin on left lane (x=5.8m, y=0.95m) -->
+    <model name="sidewalk_bin">
+      <static>true</static>
+      <pose>5.8 0.95 0.42 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><box><size>0.36 0.36 0.60</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.36 0.36 0.60</size></box></geometry>
+          <material>
+            <ambient>0.15 0.35 0.65 1</ambient>
+            <diffuse>0.20 0.45 0.75 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>
