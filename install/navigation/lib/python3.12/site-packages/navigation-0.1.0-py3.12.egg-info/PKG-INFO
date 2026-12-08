@@ -1,7 +1,7 @@
 Metadata-Version: 2.1
 Name: navigation
 Version: 0.1.0
-Summary: SnowBot navigation, localization, and sidewalk waypoint mission stack
-Maintainer: Reese Will
-Maintainer-email: rkwill@wpi.edu
+Summary: Navigation, SLAM, and autonomous sidewalk clearing for SnowBot
+Maintainer: reese
+Maintainer-email: reese@wpi.edu
 License: MIT

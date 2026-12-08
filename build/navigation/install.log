@@ -4,11 +4,11 @@
 /home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages/navigation/__pycache__/waypoint_follower.cpython-312.pyc
 /home/reese/autonomous-snowblower/install/navigation/share/ament_index/resource_index/packages/navigation
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/package.xml
+/home/reese/autonomous-snowblower/install/navigation/share/navigation/launch/snowbot_sim.launch.py
+/home/reese/autonomous-snowblower/install/navigation/share/navigation/launch/navigation.launch.py
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/config/ekf.yaml
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/config/slam_toolbox.yaml
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/config/nav2_params.yaml
-/home/reese/autonomous-snowblower/install/navigation/share/navigation/launch/snowbot_sim.launch.py
-/home/reese/autonomous-snowblower/install/navigation/share/navigation/launch/navigation.launch.py
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/worlds/sidewalk_obstacles.sdf
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/worlds/sidewalk_empty.sdf
 /home/reese/autonomous-snowblower/install/navigation/share/navigation/worlds/sidewalk.sdf
