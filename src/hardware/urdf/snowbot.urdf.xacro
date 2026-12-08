@@ -1,0 +1,143 @@
+<?xml version="1.0"?>
+<robot name="snowbot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="chassis_length" value="0.65"/>
+  <xacro:property name="chassis_width" value="0.60"/>
+  <xacro:property name="chassis_height" value="0.35"/>
+  <xacro:property name="auger_length" value="0.30"/>
+  <xacro:property name="auger_width" value="0.64"/>
+  <xacro:property name="wheel_radius" value="0.15"/>
+  <xacro:property name="wheel_width" value="0.08"/>
+  <xacro:property name="wheel_separation" value="0.65"/>
+
+  <link name="base_footprint"/>
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${wheel_radius}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="-0.075 0 ${chassis_height/2}" rpy="0 0 0"/>
+      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+      <material name="wpi_crimson"><color rgba="0.67 0.17 0.22 1.0"/></material>
+    </visual>
+    <collision>
+      <origin xyz="-0.075 0 ${chassis_height/2}" rpy="0 0 0"/>
+      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+    </collision>
+    <inertial>
+      <origin xyz="-0.075 0 ${chassis_height/2}" rpy="0 0 0"/>
+      <mass value="45.0"/>
+      <inertia ixx="1.8" ixy="0" ixz="0" iyy="2.0" iyz="0" izz="2.5"/>
+    </inertial>
+  </link>
+
+  <link name="auger_link">
+    <visual>
+      <geometry><box size="${auger_length} ${auger_width} 0.32"/></geometry>
+      <material name="dark_steel"><color rgba="0.2 0.2 0.22 1.0"/></material>
+    </visual>
+    <collision>
+      <geometry><box size="${auger_length} ${auger_width} 0.32"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="15.0"/>
+      <inertia ixx="0.6" ixy="0" ixz="0" iyy="0.3" iyz="0" izz="0.6"/>
+    </inertial>
+  </link>
+  <joint name="auger_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="auger_link"/>
+    <origin xyz="0.40 0 0.05" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:macro name="drive_wheel" params="prefix y_reflect">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="tire_black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="4.0"/>
+        <inertia ixx="0.03" ixy="0" ixz="0" iyy="0.03" iyz="0" izz="0.045"/>
+      </inertial>
+    </link>
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="0 ${y_reflect * wheel_separation / 2} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel prefix="left" y_reflect="1"/>
+  <xacro:drive_wheel prefix="right" y_reflect="-1"/>
+
+  <link name="caster_link">
+    <visual><geometry><sphere radius="0.075"/></geometry><material name="tire_black"><color rgba="0.1 0.1 0.1 1.0"/></material></visual>
+    <collision><geometry><sphere radius="0.075"/></geometry></collision>
+    <inertial><mass value="1.0"/><inertia ixx="0.002" ixy="0" ixz="0" iyy="0.002" iyz="0" izz="0.002"/></inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_link"/>
+    <origin xyz="-0.32 0 -0.075" rpy="0 0 0"/>
+  </joint>
+
+  <link name="lidar_link">
+    <visual><geometry><cylinder radius="0.05" length="0.07"/></geometry><material name="sensor_blue"><color rgba="0.1 0.4 0.8 1.0"/></material></visual>
+    <inertial><mass value="0.3"/><inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/></inertial>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0.15 0 ${chassis_height + 0.05}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="camera_link"/>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="camera_link"/>
+    <origin xyz="0.25 0 ${chassis_height + 0.02}" rpy="0 0.15 0"/>
+  </joint>
+
+  <link name="imu_link"/>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.10" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>/scan</topic>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan><horizontal><samples>360</samples><resolution>1</resolution><min_angle>-3.14159</min_angle><max_angle>3.14159</max_angle></horizontal></scan>
+        <range><min>0.15</min><max>12.0</max></range>
+      </ray>
+      <always_on>1</always_on>
+      <visualize>true</visualize>
+    </sensor>
+  </gazebo>
+</robot>

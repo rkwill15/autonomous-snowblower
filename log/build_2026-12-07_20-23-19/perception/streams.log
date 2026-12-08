@@ -1,0 +1,39 @@
+[1.136s] Invoking command in '/home/reese/autonomous-snowblower/src/perception': PYTHONPATH=/home/reese/autonomous-snowblower/build/perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/perception build --build-base /home/reese/autonomous-snowblower/build/perception/build install --record /home/reese/autonomous-snowblower/build/perception/install.log --install-scripts $base/lib/perception --single-version-externally-managed install_data
+[1.298s] running egg_info
+[1.299s] creating ../../build/perception/perception.egg-info
+[1.309s] writing ../../build/perception/perception.egg-info/PKG-INFO
+[1.309s] writing dependency_links to ../../build/perception/perception.egg-info/dependency_links.txt
+[1.310s] writing entry points to ../../build/perception/perception.egg-info/entry_points.txt
+[1.310s] writing requirements to ../../build/perception/perception.egg-info/requires.txt
+[1.310s] writing top-level names to ../../build/perception/perception.egg-info/top_level.txt
+[1.310s] writing manifest file '../../build/perception/perception.egg-info/SOURCES.txt'
+[1.330s] reading manifest file '../../build/perception/perception.egg-info/SOURCES.txt'
+[1.330s] writing manifest file '../../build/perception/perception.egg-info/SOURCES.txt'
+[1.331s] running build
+[1.331s] running build_py
+[1.331s] creating /home/reese/autonomous-snowblower/build/perception/build
+[1.331s] creating /home/reese/autonomous-snowblower/build/perception/build/lib
+[1.331s] creating /home/reese/autonomous-snowblower/build/perception/build/lib/perception
+[1.331s] copying perception/__init__.py -> /home/reese/autonomous-snowblower/build/perception/build/lib/perception
+[1.331s] copying perception/pointcloud_filter_node.py -> /home/reese/autonomous-snowblower/build/perception/build/lib/perception
+[1.331s] running install
+[1.335s] running install_lib
+[1.346s] creating /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception
+[1.347s] copying /home/reese/autonomous-snowblower/build/perception/build/lib/perception/__init__.py -> /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception
+[1.347s] copying /home/reese/autonomous-snowblower/build/perception/build/lib/perception/pointcloud_filter_node.py -> /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception
+[1.347s] byte-compiling /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception/__init__.py to __init__.cpython-312.pyc
+[1.347s] byte-compiling /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception/pointcloud_filter_node.py to pointcloud_filter_node.cpython-312.pyc
+[1.347s] running install_data
+[1.348s] creating /home/reese/autonomous-snowblower/install/perception/share/ament_index
+[1.348s] creating /home/reese/autonomous-snowblower/install/perception/share/ament_index/resource_index
+[1.348s] creating /home/reese/autonomous-snowblower/install/perception/share/ament_index/resource_index/packages
+[1.348s] copying resource/perception -> /home/reese/autonomous-snowblower/install/perception/share/ament_index/resource_index/packages
+[1.348s] copying package.xml -> /home/reese/autonomous-snowblower/install/perception/share/perception
+[1.348s] creating /home/reese/autonomous-snowblower/install/perception/share/perception/config
+[1.348s] creating /home/reese/autonomous-snowblower/install/perception/share/perception/launch
+[1.349s] running install_egg_info
+[1.361s] Copying ../../build/perception/perception.egg-info to /home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages/perception-0.1.0-py3.12.egg-info
+[1.362s] running install_scripts
+[1.454s] Installing pointcloud_filter_node script to /home/reese/autonomous-snowblower/install/perception/lib/perception
+[1.455s] writing list of installed files to '/home/reese/autonomous-snowblower/build/perception/install.log'
+[1.512s] Invoked command in '/home/reese/autonomous-snowblower/src/perception' returned '0': PYTHONPATH=/home/reese/autonomous-snowblower/build/perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/perception build --build-base /home/reese/autonomous-snowblower/build/perception/build install --record /home/reese/autonomous-snowblower/build/perception/install.log --install-scripts $base/lib/perception --single-version-externally-managed install_data

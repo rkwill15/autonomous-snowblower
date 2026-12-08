@@ -1,0 +1,24 @@
+[2.182s] Invoking command in '/home/reese/autonomous-snowblower/src/control': PYTHONPATH=/home/reese/autonomous-snowblower/build/control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/control build --build-base /home/reese/autonomous-snowblower/build/control/build install --record /home/reese/autonomous-snowblower/build/control/install.log --install-scripts $base/lib/control --single-version-externally-managed install_data
+[2.606s] running egg_info
+[2.632s] writing ../../build/control/control.egg-info/PKG-INFO
+[2.632s] writing dependency_links to ../../build/control/control.egg-info/dependency_links.txt
+[2.632s] writing entry points to ../../build/control/control.egg-info/entry_points.txt
+[2.632s] writing requirements to ../../build/control/control.egg-info/requires.txt
+[2.632s] writing top-level names to ../../build/control/control.egg-info/top_level.txt
+[2.694s] reading manifest file '../../build/control/control.egg-info/SOURCES.txt'
+[2.694s] writing manifest file '../../build/control/control.egg-info/SOURCES.txt'
+[2.694s] running build
+[2.694s] running build_py
+[2.695s] copying control/kinematics_node.py -> /home/reese/autonomous-snowblower/build/control/build/lib/control
+[2.695s] running install
+[2.711s] running install_lib
+[2.736s] copying /home/reese/autonomous-snowblower/build/control/build/lib/control/kinematics_node.py -> /home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages/control
+[2.737s] byte-compiling /home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages/control/kinematics_node.py to kinematics_node.cpython-312.pyc
+[2.739s] running install_data
+[2.739s] running install_egg_info
+[2.768s] removing '/home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages/control-0.1.0-py3.12.egg-info' (and everything under it)
+[2.769s] Copying ../../build/control/control.egg-info to /home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages/control-0.1.0-py3.12.egg-info
+[2.770s] running install_scripts
+[2.984s] Installing kinematics_node script to /home/reese/autonomous-snowblower/install/control/lib/control
+[2.984s] writing list of installed files to '/home/reese/autonomous-snowblower/build/control/install.log'
+[3.100s] Invoked command in '/home/reese/autonomous-snowblower/src/control' returned '0': PYTHONPATH=/home/reese/autonomous-snowblower/build/control/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/control/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/control build --build-base /home/reese/autonomous-snowblower/build/control/build install --record /home/reese/autonomous-snowblower/build/control/install.log --install-scripts $base/lib/control --single-version-externally-managed install_data

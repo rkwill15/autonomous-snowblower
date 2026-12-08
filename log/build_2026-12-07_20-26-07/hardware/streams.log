@@ -1,0 +1,22 @@
+[1.468s] Invoking command in '/home/reese/autonomous-snowblower/src/hardware': PYTHONPATH=/home/reese/autonomous-snowblower/build/hardware/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/hardware/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/hardware build --build-base /home/reese/autonomous-snowblower/build/hardware/build install --record /home/reese/autonomous-snowblower/build/hardware/install.log --install-scripts $base/lib/hardware --single-version-externally-managed install_data
+[1.697s] running egg_info
+[1.714s] writing ../../build/hardware/hardware.egg-info/PKG-INFO
+[1.714s] writing dependency_links to ../../build/hardware/hardware.egg-info/dependency_links.txt
+[1.715s] writing entry points to ../../build/hardware/hardware.egg-info/entry_points.txt
+[1.715s] writing requirements to ../../build/hardware/hardware.egg-info/requires.txt
+[1.715s] writing top-level names to ../../build/hardware/hardware.egg-info/top_level.txt
+[1.739s] reading manifest file '../../build/hardware/hardware.egg-info/SOURCES.txt'
+[1.739s] writing manifest file '../../build/hardware/hardware.egg-info/SOURCES.txt'
+[1.740s] running build
+[1.740s] running build_py
+[1.740s] running install
+[1.745s] running install_lib
+[1.756s] running install_data
+[1.756s] copying urdf/snowbot.urdf.xacro -> /home/reese/autonomous-snowblower/install/hardware/share/hardware/urdf
+[1.757s] running install_egg_info
+[1.776s] removing '/home/reese/autonomous-snowblower/install/hardware/lib/python3.12/site-packages/hardware-0.1.0-py3.12.egg-info' (and everything under it)
+[1.776s] Copying ../../build/hardware/hardware.egg-info to /home/reese/autonomous-snowblower/install/hardware/lib/python3.12/site-packages/hardware-0.1.0-py3.12.egg-info
+[1.779s] running install_scripts
+[1.886s] Installing motor_driver_node script to /home/reese/autonomous-snowblower/install/hardware/lib/hardware
+[1.887s] writing list of installed files to '/home/reese/autonomous-snowblower/build/hardware/install.log'
+[1.962s] Invoked command in '/home/reese/autonomous-snowblower/src/hardware' returned '0': PYTHONPATH=/home/reese/autonomous-snowblower/build/hardware/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/hardware/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/hardware build --build-base /home/reese/autonomous-snowblower/build/hardware/build install --record /home/reese/autonomous-snowblower/build/hardware/install.log --install-scripts $base/lib/hardware --single-version-externally-managed install_data

@@ -1,0 +1,2 @@
+[console_scripts]
+kinematics_node = control.kinematics_node:main

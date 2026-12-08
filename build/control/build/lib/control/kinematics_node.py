@@ -9,7 +9,6 @@ class DiffDriveController(Node):
     def __init__(self):
         super().__init__('diff_drive_controller')
 
-        # Snowbot physical parameters (override via YAML)
         self.declare_parameter('wheel_separation', 0.65)  # meters
         self.declare_parameter('wheel_radius', 0.15)      # meters
         self.declare_parameter('cmd_timeout', 0.5)        # seconds (watchdog)
@@ -47,7 +46,6 @@ class DiffDriveController(Node):
         else:
             v, w = self.target_v, self.target_w
 
-        # Differential drive inverse kinematics (rad/s)
         w_left = (v - (w * self.L / 2.0)) / self.R
         w_right = (v + (w * self.L / 2.0)) / self.R
 

@@ -1,0 +1,24 @@
+[2.152s] Invoking command in '/home/reese/autonomous-snowblower/src/navigation': PYTHONPATH=/home/reese/autonomous-snowblower/build/navigation/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/navigation build --build-base /home/reese/autonomous-snowblower/build/navigation/build install --record /home/reese/autonomous-snowblower/build/navigation/install.log --install-scripts $base/lib/navigation --single-version-externally-managed install_data
+[2.587s] running egg_info
+[2.609s] writing ../../build/navigation/navigation.egg-info/PKG-INFO
+[2.610s] writing dependency_links to ../../build/navigation/navigation.egg-info/dependency_links.txt
+[2.610s] writing entry points to ../../build/navigation/navigation.egg-info/entry_points.txt
+[2.610s] writing requirements to ../../build/navigation/navigation.egg-info/requires.txt
+[2.610s] writing top-level names to ../../build/navigation/navigation.egg-info/top_level.txt
+[2.679s] reading manifest file '../../build/navigation/navigation.egg-info/SOURCES.txt'
+[2.680s] writing manifest file '../../build/navigation/navigation.egg-info/SOURCES.txt'
+[2.681s] running build
+[2.681s] running build_py
+[2.681s] copying navigation/waypoint_follower.py -> /home/reese/autonomous-snowblower/build/navigation/build/lib/navigation
+[2.682s] running install
+[2.693s] running install_lib
+[2.726s] copying /home/reese/autonomous-snowblower/build/navigation/build/lib/navigation/waypoint_follower.py -> /home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages/navigation
+[2.726s] byte-compiling /home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages/navigation/waypoint_follower.py to waypoint_follower.cpython-312.pyc
+[2.728s] running install_data
+[2.729s] running install_egg_info
+[2.760s] removing '/home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages/navigation-0.1.0-py3.12.egg-info' (and everything under it)
+[2.761s] Copying ../../build/navigation/navigation.egg-info to /home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages/navigation-0.1.0-py3.12.egg-info
+[2.763s] running install_scripts
+[2.976s] Installing waypoint_follower script to /home/reese/autonomous-snowblower/install/navigation/lib/navigation
+[2.977s] writing list of installed files to '/home/reese/autonomous-snowblower/build/navigation/install.log'
+[3.099s] Invoked command in '/home/reese/autonomous-snowblower/src/navigation' returned '0': PYTHONPATH=/home/reese/autonomous-snowblower/build/navigation/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/reese/autonomous-snowblower/install/navigation/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/navigation build --build-base /home/reese/autonomous-snowblower/build/navigation/build install --record /home/reese/autonomous-snowblower/build/navigation/install.log --install-scripts $base/lib/navigation --single-version-externally-managed install_data

@@ -1,0 +1,7 @@
+Metadata-Version: 2.1
+Name: hardware
+Version: 0.1.0
+Summary: SnowBot URDF/Xacro robot description and 48V motor/auger driver interfaces
+Maintainer: Reese Will
+Maintainer-email: rkwill@wpi.edu
+License: MIT

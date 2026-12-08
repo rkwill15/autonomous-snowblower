@@ -1,0 +1,2 @@
+[console_scripts]
+motor_driver_node = hardware.motor_driver_node:main
