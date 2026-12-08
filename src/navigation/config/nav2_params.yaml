@@ -41,7 +41,7 @@ mcl:
 bt_navigator:
   ros__parameters:
     use_sim_time: true
-    global_frame: map
+    global_frame: odom   # was map: slam_toolbox's map->odom slides along a featureless sidewalk, so goals 'moved'
     robot_base_frame: base_link
     odom_topic: /odom
     bt_loop_duration: 10
@@ -82,7 +82,9 @@ controller_server:
       stateful: true
       plugin: nav2_controller::SimpleGoalChecker
       xy_goal_tolerance: 0.2
-      yaw_goal_tolerance: 0.2
+      # Final heading is irrelevant at lane nodes. With 0.2 the robot stopped beside the bin at the
+      # end of a 25 ft pass and tried to spin in place into it. RPP still rotates to face the path.
+      yaw_goal_tolerance: 3.14
     FollowPath:
       plugin: nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController
       desired_linear_vel: 0.45
@@ -242,14 +244,13 @@ global_costmap:
     ros__parameters:
       update_frequency: 1.0
       publish_frequency: 1.0
-      global_frame: map
+      global_frame: odom
       robot_base_frame: base_link
       use_sim_time: true
       footprint: '[[0.58, 0.42], [0.58, -0.42], [-0.42, -0.42], [-0.42, 0.42]]'
       resolution: 0.05
       track_unknown_space: true
       plugins:
-      - static_layer
       - obstacle_layer
       - inflation_layer
       obstacle_layer:
@@ -367,9 +368,6 @@ global_costmap:
       rolling_window: true
       width: 25
       height: 25
-      static_layer:
-        plugin: nav2_costmap_2d::StaticLayer
-        map_subscribe_transient_local: true
 map_server:
   ros__parameters:
     use_sim_time: true
@@ -426,7 +424,7 @@ behavior_server:
     assisted_teleop:
       plugin: nav2_behaviors::AssistedTeleop
     local_frame: odom
-    global_frame: map
+    global_frame: odom
     robot_base_frame: base_link
     transform_tolerance: 0.2
     simulate_ahead_time: 2.0

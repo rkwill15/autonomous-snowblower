@@ -33,6 +33,7 @@ import rclpy
 from rclpy.node import Node
 from rclpy.duration import Duration
 from rclpy.parameter import Parameter
+from rcl_interfaces.msg import ParameterDescriptor
 from geometry_msgs.msg import PoseStamped
 from nav_msgs.msg import Path
 from std_msgs.msg import Bool, Float32MultiArray
@@ -40,6 +41,8 @@ from tf2_ros import Buffer, TransformListener
 from nav2_simple_commander.robot_navigator import BasicNavigator, TaskResult
 
 FEET_TO_METERS = 0.3048
+# lets '-p distance_ft:=6' (parsed as an int) work as well as '6.0'
+ANY_TYPE = ParameterDescriptor(dynamic_typing=True)
 BREADCRUMB_STEP_M = 0.30
 END_ACCEPT_RADIUS_M = 0.35   # "close enough to the end node" fallback
 END_ACCEPT_WAIT_S = 8.0
@@ -76,11 +79,11 @@ class AdaptiveSidewalkMission(Node):
             'adaptive_sidewalk_mission',
             parameter_overrides=[Parameter('use_sim_time', Parameter.Type.BOOL, True)]
         )
-        self.declare_parameter('distance_ft', 0.0)          # 0 -> ask on the terminal
-        self.declare_parameter('lane_left_y', 0.0)          # odom y of the left lane (= start line)
-        self.declare_parameter('lane_right_y', -0.50)       # odom y of the right lane
-        self.declare_parameter('node_spacing_m', 1.0)
-        self.declare_parameter('max_retries', 2)
+        self.declare_parameter('distance_ft', 0.0, ANY_TYPE)          # 0 -> ask on the terminal
+        self.declare_parameter('lane_left_y', 0.0, ANY_TYPE)          # odom y of the left lane (= start line)
+        self.declare_parameter('lane_right_y', -0.50, ANY_TYPE)       # odom y of the right lane
+        self.declare_parameter('node_spacing_m', 1.0, ANY_TYPE)
+        self.declare_parameter('max_retries', 2, ANY_TYPE)
         self.declare_parameter('log_csv', os.path.expanduser('~/snowblower_mission_log.csv'))
 
         if target_dist_m is None:
@@ -96,7 +99,10 @@ class AdaptiveSidewalkMission(Node):
         self.path_pub = self.create_publisher(Path, '/recorded_plowed_path', 10)
 
         self.tf_buffer = Buffer()
-        self.tf_listener = TransformListener(self.tf_buffer, self)
+        # spin_thread=True: TF gets its own executor thread. With the default, the buffer only
+        # advanced one message per spin_once() call, fell far behind the ~30 Hz /tf stream and
+        # froze the pose the mission saw.
+        self.tf_listener = TransformListener(self.tf_buffer, self, spin_thread=True)
         # curb readings are only LOGGED for diagnostics; they no longer steer the robot
         self.create_subscription(Float32MultiArray, '/perception/sidewalk_edges', self.edges_cb, 10)
         self.sensed_lb = float('nan')
@@ -115,6 +121,8 @@ class AdaptiveSidewalkMission(Node):
         self.cmd_sent = False
         self.retries = 0
         self.near_since = None
+        self.need_backup = False     # set after a failed RETURN/TURN: back out before retrying
+        self.backing_up = False
         self._last_status = 0.0
         self._last_log = 0.0
         self._csv = None
@@ -290,6 +298,11 @@ class AdaptiveSidewalkMission(Node):
 
     def _send(self, nav, st: str) -> bool:
         try:
+            if self.need_backup:
+                self.need_backup = False
+                self.get_logger().info(f'{st}: backing up 0.4 m to get clear before retrying')
+                self.backing_up = bool(nav.backup(backup_dist=0.4, backup_speed=0.15, time_allowance=10))
+                return self.backing_up
             if st == 'PASS_1':
                 return bool(nav.goThroughPoses(self.lane_nodes(self.lane_left_y)))
             if st == 'RETURN':
@@ -312,6 +325,8 @@ class AdaptiveSidewalkMission(Node):
         self.retries = 0
         self.cmd_sent = False
         self.near_since = None
+        self.need_backup = False
+        self.backing_up = False
         if st == 'PASS_1':
             self.get_logger().info(
                 f'Pass 1 complete at ({self.rx:.2f}, {self.ry:.2f}): {self.pass_dist:.2f} m driven, '
@@ -334,6 +349,10 @@ class AdaptiveSidewalkMission(Node):
     def _failed_attempt(self, st: str, why: str):
         self.cmd_sent = False
         self.near_since = None
+        self.backing_up = False
+        # A stuck robot (e.g. wedged beside an obstacle, unable to rotate) needs room first;
+        # Nav2's own recoveries only exist inside NavigateThroughPoses, not FollowPath/Spin.
+        self.need_backup = st in ('RETURN', 'TURN_SPIN', 'TURN_SHIFT')
         if self.retries < self.max_retries:
             self.retries += 1
             self.get_logger().warn(f'{st}: {why}; retry {self.retries}/{self.max_retries}')
@@ -388,6 +407,10 @@ class AdaptiveSidewalkMission(Node):
         if not nav.isTaskComplete():
             self._monitor(nav, st)
             return
+        if self.backing_up:           # back-up finished (or failed): now resend the real command
+            self.backing_up = False
+            self.cmd_sent = False
+            return
         result = nav.getResult()
         if result == TaskResult.SUCCEEDED:
             self._advance(st)
@@ -408,6 +431,13 @@ class AdaptiveSidewalkMission(Node):
             self._csv.close()
 
 
+def drain(node, max_callbacks=50):
+    """Run every callback that is already waiting (spin_once only runs one)."""
+    rclpy.spin_once(node, timeout_sec=0.05)
+    for _ in range(max_callbacks):
+        rclpy.spin_once(node, timeout_sec=0.0)
+
+
 def main(args=None):
     rclpy.init(args=args)
     mission = AdaptiveSidewalkMission()
@@ -416,12 +446,12 @@ def main(args=None):
 
     start_wait = time.monotonic()
     while time.monotonic() - start_wait < 2.0:
-        rclpy.spin_once(mission, timeout_sec=0.05)
+        drain(mission)
         mission.update_pose_from_tf()
     mission.begin()
 
     while rclpy.ok() and mission.state not in ('DONE', 'ABORT'):
-        rclpy.spin_once(mission, timeout_sec=0.05)
+        drain(mission)
         if not mission.update_pose_from_tf():
             continue
         mission.step(navigator)
