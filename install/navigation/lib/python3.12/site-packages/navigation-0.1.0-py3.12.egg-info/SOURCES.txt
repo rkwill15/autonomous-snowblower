@@ -10,6 +10,7 @@ setup.py
 ../../build/navigation/navigation.egg-info/zip-safe
 config/ekf.yaml
 config/nav2_params.yaml
+config/slam_toolbox.yaml
 launch/navigation.launch.py
 launch/snowbot_sim.launch.py
 navigation/__init__.py

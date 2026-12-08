@@ -12,6 +12,17 @@
       <render_engine>ogre2</render_engine>
     </plugin>
     <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+
+    <!-- Spherical origin for Here3 RTK-GNSS emulation (WPI Campus, Worcester, MA) -->
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>42.2746</latitude_deg>
+      <longitude_deg>-71.8063</longitude_deg>
+      <elevation>155.0</elevation>
+      <heading_deg>0.0</heading_deg>
+    </spherical_coordinates>
 
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
@@ -38,7 +49,7 @@
       </link>
     </model>
 
-    <!-- Elevated Concrete Sidewalk Slab (16m x 2.2m x 0.12m high curb drop-off, y in [-0.7, +1.5]) -->
+    <!-- Unobstructed Concrete Sidewalk Slab (16m x 2.2m x 0.12m curb drop-off, y in [-0.70, +1.50]) -->
     <model name="sidewalk_pavement">
       <static>true</static>
       <pose>6.0 0.4 0.06 0 0 0</pose>
@@ -60,44 +71,5 @@
         </visual>
       </link>
     </model>
-
-    <!-- Obstacle 1: Sidewalk Bollard / Fire Hydrant at (x=4.5m, y=-0.15m) -->
-    <model name="sidewalk_bollard">
-      <static>true</static>
-      <!-- Top of slab is z=0.12; height=0.70 -> center z=0.47 -->
-      <pose>4.5 -0.25 0.47 0 0 0</pose>
-      <link name="link">
-        <collision name="collision">
-          <geometry><cylinder><radius>0.14</radius><length>0.70</length></cylinder></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><cylinder><radius>0.14</radius><length>0.70</length></cylinder></geometry>
-          <material>
-            <ambient>0.85 0.15 0.10 1</ambient>
-            <diffuse>0.90 0.20 0.12 1</diffuse>
-          </material>
-        </visual>
-      </link>
-    </model>
-
-    <!-- Obstacle 2: Hard-Packed Ice / Trash Bin Obstacle at (x=8.0m, y=0.75m) -->
-    <model name="sidewalk_bin">
-      <static>true</static>
-      <!-- Height=0.60 -> center z=0.12 + 0.30 = 0.42 -->
-      <pose>8.0 0.55 0.42 0 0 0</pose>
-      <link name="link">
-        <collision name="collision">
-          <geometry><box><size>0.40 0.40 0.60</size></box></geometry>
-        </collision>
-        <visual name="visual">
-          <geometry><box><size>0.40 0.40 0.60</size></box></geometry>
-          <material>
-            <ambient>0.15 0.35 0.65 1</ambient>
-            <diffuse>0.20 0.45 0.75 1</diffuse>
-          </material>
-        </visual>
-      </link>
-    </model>
-
   </world>
 </sdf>
